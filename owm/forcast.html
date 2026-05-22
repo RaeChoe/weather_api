@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>open weather map</title>
+    <link
+      href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/css/bootstrap.min.css"
+      rel="stylesheet"
+      integrity="sha384-sRIl4kxILFvY47J16cr9ZwB07vP4J8+LH7qKQnuqkuIAvNWLzeN8tE5YBujZqJLB"
+      crossorigin="anonymous"
+    />
+  </head>
+  <body>
+    <div class="container">
+      <h1>서울 날씨 예보</h1>
+      <table class="table table-hover">
+        <thead>
+          <tr>
+            <th scope="col">일시</th>
+            <th scope="col">온도</th>
+            <th scope="col">습도</th>
+            <th scope="col">아이콘</th>
+          </tr>
+        </thead>
+        <tbody id="target">
+          <!-- <tr>
+            <th scope="row">1</th>
+            <td>Mark</td>
+            <td>Otto</td>
+            <td>@mdo</td>
+          </tr> -->
+        </tbody>
+      </table>
+    </div>
+  </body>
+  <script>
+    const target = document.querySelector("#target");
+
+    //dt를 날짜 형식으로 변환
+    //padStart(maxLength, ?fillString);
+    let timeEx = new Date(1779418800 * 1000);
+    console.log(timeEx); //Fri May 22 2026 12:00:00 GMT+0900 (한국 표준시)
+    console.log(timeEx.getFullYear()); //2026
+    console.log(timeEx.getMonth()); //4 월(0~11)
+    console.log(timeEx.getDate()); //22
+    console.log(timeEx.getHours()); //12
+    console.log(timeEx.getMinutes()); //0
+    console.log(timeEx.getSeconds()); //0
+
+    function unixToDate(dt) {
+      let time = new Date(dt * 1000);
+      let year = time.getFullYear();
+      let month = String(time.getMonth() + 1).padStart(2, "0");
+      let date = String(time.getDate()).padStart(2, "0");
+      let hour = String(time.getHours()).padStart(2, "0");
+
+      return `${year}/${month}/${date} ${hour}시`;
+    }
+
+    fetch(
+      "https://api.openweathermap.org/data/2.5/forecast?id=1835848&appid=440f4676da07aa583e92ac6ae9300f60&units=metric",
+    )
+      .then(res => res.json()) //json 데이터 -> obect 변환
+      .then(result => {
+        console.log(result.list);
+        let tableData = "";
+        result.list.forEach(data => {
+          tableData += `<tr>
+            <th scope="row">${unixToDate(data.dt)}</th>
+            <td>${data.main.temp}</td>
+            <td>${data.main.humidity}</td>
+            <td><img id="icon" src="https://openweathermap.org/payload/api/media/file/${data.weather[0].icon}.png" alt=""></td>
+          </tr>`;
+        });
+        target.innerHTML = tableData;
+      });
+  </script>
+</html>
