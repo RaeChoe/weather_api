@@ -3,7 +3,7 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>초단기 예보</title>
+    <title>단기 예보</title>
     <link
       href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/css/bootstrap.min.css"
       rel="stylesheet"
@@ -23,7 +23,7 @@
   </head>
   <body>
     <div class="container">
-      <h1>초단기 예보</h1>
+      <h1>단기 예보</h1>
       <form id="dateForm">
         <input type="text" id="datepicker" />
         <button>조회</button>
@@ -99,6 +99,9 @@
             console.log(result);
             let data = result.response?.body?.items?.item;
             console.log(data);
+            if (!data || data.length === 0) {
+              throw new Error("조회 결과가 없습니다.");
+            }
 
             let t1hArr = data.filter(d => d.category === "TMP"); //온도
             let rehArr = data.filter(d => d.category === "REH"); //습도
@@ -121,6 +124,7 @@
           })
           .catch(error => {
             console.log(error);
+            showMessage(error);
           });
       }
 
